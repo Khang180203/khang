@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Lý & Tra Cứu Thông Tin Học Viên</title>
+    <style>
+        /* --- HỆ MÀU PASTEL DỄ CHỊU & THOẢI MÁI --- */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #eef2f7 0%, #dfe9f3 100%);
+            --primary-color: #4a90e2;
+            --secondary-color: #67c23a;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --card-bg: #ffffff;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 40px;
+        }
+
+        /* --- HEADER --- */
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        header h1 {
+            color: #3a7bd5;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        /* --- FORM NHẬP LIỆU --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .form-group select, .form-group input {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: #fff;
+        }
+
+        .form-group select:focus, .form-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        .btn-submit {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #4a90e2 0%, #3a7bd5 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn-submit:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
+
+        /* --- KẾT QUẢ --- */
+        .result-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            border-left: 5px solid var(--primary-color);
+            padding-left: 10px;
+        }
+
+        /* Bảng hiển thị kết quả */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: #fff;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #edf2f7;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        tr.main-row {
+            border-bottom: 1px dashed #e2e8f0;
+            transition: background-color 0.2s;
+        }
+
+        tr.detail-row {
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        tr.main-row:hover, tr.main-row:hover + tr.detail-row {
+            background-color: #f8fafc;
+        }
+
+        /* Badge trạng thái */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .badge-verified {
+            background-color: #edf2f7;
+            color: #4a5568;
+            border: 1px solid #cbd5e1;
+            margin-right: 5px;
+        }
+
+        .badge-active {
+            background-color: #e6fffa;
+            color: #047481;
+            border: 1px solid #b2f5ea;
+        }
+
+        .highlight-text {
+            color: #3a7bd5;
+            font-weight: bold;
+        }
+
+        .no-result {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+            background: #f8fafc;
+            border-radius: var(--border-radius);
+            font-style: italic;
+        }
+
+        /* Responsive di động */
+        @media (max-width: 768px) {
+            body { padding: 15px 10px; }
+            .container { padding: 20px; }
+            header h1 { font-size: 1.6rem; }
+            th, td { padding: 12px 10px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Hệ Thống Hồ Sơ Học Viên Cá Nhân</h1>
+        <p>Tìm kiếm và tra cứu thông tin học tập, khóa học dựa trên Mã số học viên</p>
+    </header>
+
+    <!-- FORM TRA CỨU DỮ LIỆU -->
+    <form id="studentForm" onsubmit="searchStudent(event)">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="majorFilter">Chọn Ngành Học</label>
+                <select id="majorFilter">
+                    <option value="all">-- Tất cả các ngành --</option>
+                    <option value="Toán ứng dụng">Toán ứng dụng</option>
+                    <option value="Khoa học máy tính">Khoa học máy tính</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="studentId">Nhập Mã Số Học Viên</label>
+                <input type="text" id="studentId" placeholder="Ví dụ: M5826006" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Truy Xuất Thông Tin Hồ Sơ</button>
+        </div>
+    </form>
+
+    <!-- VÙNG HIỂN THỊ KẾT QUẢ -->
+    <div class="result-section" id="resultSection">
+        <h2 class="result-title">Kết Quả Tìm Kiếm Hồ Sơ Học Viên</h2>
+        <div class="table-responsive">
+            <table id="resultTable">
+                <thead>
+                    <tr>
+                        <th>Mã Học Viên</th>
+                        <th>Họ và Tên</th>
+                        <th>Ngày Sinh</th>
+                        <th>Lớp / Ngành Học</th>
+                        <th>Quê Quán</th>
+                        <th>Trạng Thái</th>
+                    </tr>
+                </thead>
+                <tbody id="resultBody">
+                    <!-- Dữ liệu JavaScript tự động render -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // CƠ SỞ DỮ LIỆU HỌC VIÊN (Đã bổ sung thêm dữ liệu mẫu để test bộ lọc)
+    const studentDatabase = [
+        { 
+            id: "M5826006", 
+            name: "Trương Vũ Khang", 
+            dob: "18/02/2003", 
+            gender: "Nam",
+            classCode: "KH2658SN",
+            major: "Toán ứng dụng", 
+            cohort: "Khóa 33 (2026)",
+            faculty: "Trường Khoa học Tự nhiên",
+            hometown: "Xã Phước Long, Tỉnh Cà Mau",
+            phone: "0949968757",
+            email: "pdakhuong@ctu.edu.vn",
+            status: "Đang học"
+        },
+        { 
+            id: "B2012345", 
+            name: "Nguyễn Văn A", 
+            dob: "10/05/2004", 
+            gender: "Nam",
+            classCode: "DI2496A1",
+            major: "Khoa học máy tính", 
+            cohort: "Khóa 34 (2026)",
+            faculty: "Trường CNTT & Truyền thông",
+            hometown: "Ninh Kiều, Cần Thơ",
+            phone: "0912345678",
+            email: "anv@ctu.edu.vn",
+            status: "Đang học"
+        }
+    ];
+
+    function searchStudent(event) {
+        event.preventDefault(); 
+
+        const selectedMajor = document.getElementById('majorFilter').value;
+        const inputId = document.getElementById('studentId').value.trim().toUpperCase();
+
+        // Lọc dữ liệu học viên
+        const filteredStudents = studentDatabase.filter(student => {
+            const matchesId = student.id.toUpperCase() === inputId;
+            const matchesMajor = selectedMajor === 'all' || student.major === selectedMajor;
+            return matchesId && matchesMajor;
+        });
+
+        const resultSection = document.getElementById('resultSection');
+        const resultBody = document.getElementById('resultBody');
+        
+        resultSection.style.display = 'block';
+        resultBody.innerHTML = '';
+
+        if (filteredStudents.length === 0) {
+            resultBody.innerHTML = `<tr><td colspan="6" class="no-result">Không tìm thấy hồ sơ học viên phù hợp với mã số hoặc ngành học đã chọn. Vui lòng kiểm tra lại chính xác Mã số học viên (Gợi ý dùng: M5826006).</td></tr>`;
+            return;
+        }
+
+        // Render dữ liệu kết quả tìm kiếm
+        filteredStudents.forEach(student => {
+            const row = `
+                <tr class="main-row">
+                    <td class="highlight-text">${student.id}</td>
+                    <td style="font-weight: 600; color: #2c3e50;">${student.name}</td>
+                    <td>${student.dob}</td>
+                    <td>
+                        <div style="font-weight: 500;">${student.classCode}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light);">${student.major}</div>
+                    </td>
+                    <td>${student.hometown}</td>
+                    <td>
+                        <span class="badge badge-verified">Hồ sơ gốc</span>
+                        <span class="badge badge-active">${student.status}</span>
+                    </td>
+                </tr>
+                <tr class="detail-row">
+                    <td colspan="6" style="background: #fdfdfd; padding: 12px 20px; font-size: 0.9rem; color: #4a5568;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                            <div><strong>Khoa:</strong> ${student.faculty}</div>
+                            <div><strong>Khóa học:</strong> ${student.cohort}</div>
+                            <div><strong>SĐT liên hệ:</strong> ${student.phone}</div>
+                            <div><strong>Email:</strong> <a href="mailto:${student.email}" style="color: #4a90e2; text-decoration: none; font-weight: 500;">${student.email}</a></div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            resultBody.innerHTML += row;
+        });
+    }
+</script>
+
+</body>
+</html>
